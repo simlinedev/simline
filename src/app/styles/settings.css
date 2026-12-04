@@ -1,0 +1,78 @@
+/* Settings pages (Telegram and others): two-column layout, cards, choice cards. */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.settings-main,
+.settings-side {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.settings-side {
+  position: sticky;
+  top: var(--space-6);
+}
+
+.settings-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.settings-card .section-text {
+  margin: -12px 0 0;
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.settings-card-head .section-text {
+  margin: 2px 0 0;
+}
+
+.settings-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+.choice-card[data-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.settings-danger-link {
+  color: var(--danger);
+}
+
+@media (max-width: 1080px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-side {
+    position: static;
+  }
+}
+
+@media (max-width: 759px) {
+  .settings-card {
+    padding: var(--space-4);
+  }
+}

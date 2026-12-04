@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Simline Community: the API, the phones' Durable Objects and the dashboard in one Worker on
+  // the Workers Free plan. Secrets: see .dev.vars.example.
+  "name": "simline",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    // Your server's URL, e.g. "https://simline.<you>.workers.dev" or your own domain. Requests
+    // work without it (the Worker uses the URL it was called on); links in emails and Telegram
+    // buttons sent from background work need it. Add it after the first deploy:
+    // "APP_ORIGIN": "https://simline.example.com",
+    // "API_ORIGIN": "https://simline.example.com",
+    // Public ids of your Google / GitHub OAuth apps (secrets: GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET).
+    "GOOGLE_CLIENT_ID": "",
+    "GITHUB_CLIENT_ID": "",
+    // Optional owner email for first-run setup (/setup?token=SETUP_TOKEN).
+    "OWNER_EMAIL": "",
+    // Sender of sign-in links once you add the EMAIL binding below (an address on your Email Routing domain):
+    // "EMAIL_FROM": "Simline <simline@example.com>",
+    // Minutes a disconnected phone waits for a check-in push (needs FCM_SERVICE_ACCOUNT). 0 = off.
+    "CHECKIN_INTERVAL_MINUTES": "30"
+  },
+  // The dashboard, served from the same origin as the API.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/v1/*", "/mcp", "/setup", "/health", "/telegram/*"]
+  },
+  // One Durable Object per paired phone, on SQLite storage (the only kind on the Free plan).
+  "durable_objects": {
+    "bindings": [{ "name": "DEVICE_SESSION", "class_name": "DeviceSession" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DeviceSession"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "simline",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Every minute: webhook retries and Telegram housekeeping. Hourly: weekly summaries, pruning.
+  "triggers": { "crons": ["* * * * *", "17 * * * *"] },
+  "observability": { "enabled": true }
+  // Email sign-in links: Cloudflare Email Routing on one of your domains, then uncomment and set
+  // EMAIL_FROM. On the Free plan a Worker can only email verified destination addresses.
+  // "send_email": [{ "name": "EMAIL" }]
+}

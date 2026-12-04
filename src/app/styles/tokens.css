@@ -1,0 +1,92 @@
+/*
+ * Simline tokens (Paper: "Simline — product design (Astryx)").
+ * Evergreen is the only brand colour in the dashboard. Amber (--highlight) is reserved for
+ * AI moments: agents, approvals and their counts.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: #eef2f0; /* snow */
+  --surface: #ffffff;
+  --surface-muted: #f4f7f5;
+  --surface-hover: rgba(15, 22, 19, 0.045);
+  --text: #0f1613; /* ink */
+  --text-2: #464e4a;
+  --text-3: #66706b;
+  --border: rgba(15, 22, 19, 0.09);
+  --border-strong: #cfd6d2;
+  --accent: #12513f; /* evergreen */
+  --accent-hover: #0b3a2d;
+  --accent-text: #12513f;
+  --accent-muted: #dcebe4; /* lichen */
+  --on-accent: #ffffff;
+  --danger: #b4232d;
+  --danger-muted: #fbe7e8;
+  --success: #1d7a3a;
+  --highlight: #f2b441; /* amber: AI only */
+  --highlight-muted: #fbefd3;
+  --on-highlight: #4b3900;
+  --ink-panel: #0f1613;
+  --on-ink: #e7eeea;
+  --on-ink-2: #a9b5af;
+  --focus: #12513f;
+  --backdrop: rgba(15, 22, 19, 0.42);
+  --shadow-pop: 0 1px 2px rgba(15, 22, 19, 0.06), 0 8px 24px rgba(15, 22, 19, 0.1);
+  --qr-ink: #0f1613;
+  --qr-paper: #ffffff;
+
+  --font-sans: "Figtree Variable", "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-page: 16px;
+
+  --sidebar-width: 248px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b110e;
+    --surface: #121a16;
+    --surface-muted: #17211c;
+    --surface-hover: rgba(230, 237, 233, 0.06);
+    --text: #e7eeea;
+    --text-2: #b0bbb5;
+    --text-3: #8d9993;
+    --border: rgba(230, 237, 233, 0.1);
+    --border-strong: #2d3a33;
+    --accent: #1a6b54;
+    --accent-hover: #1f7d62;
+    --accent-text: #8fd0b4;
+    --accent-muted: #17362b;
+    --on-accent: #ffffff;
+    --danger: #f07178;
+    --danger-muted: #3a1b1e;
+    --success: #6fcf8e;
+    --focus: #8fd0b4;
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+    --highlight-muted: #3a2f14;
+    --on-highlight: #f6cf7f;
+    --ink-panel: #1b2621;
+  }
+}

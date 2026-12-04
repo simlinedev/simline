@@ -1,0 +1,76 @@
+{
+  "name": "simline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your Android phones as an SMS API for apps and AI agents, on your own Cloudflare account.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:dashboard": "vite",
+    "build": "tsc -p tsconfig.app.json && vite build",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.app.json",
+    "test": "vitest run --project api && vitest run --project dashboard"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@tanstack/react-query": "^5.108.4",
+    "effect": "^4.1.7",
+    "libphonenumber-js": "^1.13.17",
+    "lucide-react": "^1.82.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3",
+    "uqr": "^0.1.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "SESSION_SECRET": {
+        "description": "Required. Signs sign-in sessions: 32+ random characters, e.g. `openssl rand -hex 32`."
+      },
+      "SETUP_TOKEN": {
+        "description": "The owner link: open `/setup?token=<this>` after deploying to create the owner account (and later to sign in as the owner). 24+ characters, e.g. `openssl rand -hex 16`."
+      },
+      "SECRETS_KEY": {
+        "description": "Optional. Encrypts Telegram bot tokens: `openssl rand -hex 32`."
+      },
+      "GOOGLE_CLIENT_SECRET": {
+        "description": "Optional. Google sign-in (set `GOOGLE_CLIENT_ID` too)."
+      },
+      "GITHUB_CLIENT_SECRET": {
+        "description": "Optional. GitHub sign-in (set `GITHUB_CLIENT_ID` too)."
+      },
+      "TURNSTILE_SECRET_KEY": {
+        "description": "Optional. Cloudflare Turnstile on the email sign-in form (set `TURNSTILE_SITE_KEY` too)."
+      },
+      "FCM_SERVICE_ACCOUNT": {
+        "description": "Optional. Your Firebase service-account JSON, for waking sleeping Android phones."
+      }
+    }
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  }
+}

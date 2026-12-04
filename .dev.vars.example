@@ -1,0 +1,25 @@
+# Secrets for your Simline server. With "Deploy to Cloudflare" you're asked for each one;
+# for `wrangler dev` copy this file to .dev.vars. Only SESSION_SECRET is required.
+
+# Required: signs sign-in sessions. 32+ random characters: `openssl rand -hex 32`.
+SESSION_SECRET=
+
+# The owner link: https://<your server>/setup?token=<SETUP_TOKEN> creates the owner account the
+# first time and signs the owner in afterwards. Keep it like a password; remove it to turn the
+# link off. 24+ characters: `openssl rand -hex 16`.
+SETUP_TOKEN=
+
+# Optional: encrypts Telegram bot tokens at rest. 16+ characters: `openssl rand -hex 32`.
+SECRETS_KEY=
+
+# Optional: Google sign-in (OAuth client secret; set GOOGLE_CLIENT_ID in wrangler.jsonc vars).
+GOOGLE_CLIENT_SECRET=
+
+# Optional: GitHub sign-in (OAuth app secret; set GITHUB_CLIENT_ID in wrangler.jsonc vars).
+GITHUB_CLIENT_SECRET=
+
+# Optional: Cloudflare Turnstile on the email sign-in form (set TURNSTILE_SITE_KEY in vars too).
+TURNSTILE_SECRET_KEY=
+
+# Optional: Firebase service-account JSON (one line) for wake-ups of sleeping Android phones.
+FCM_SERVICE_ACCOUNT=
