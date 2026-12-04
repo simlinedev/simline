@@ -136,5 +136,5 @@ If you run a modified version for others, the AGPL asks you to share your change
 For other terms, see [COMMERCIAL.md](COMMERCIAL.md). "Simline" is a trademark; see
 [TRADEMARK.md](TRADEMARK.md).
 
-Contributions are welcome under a contributor license agreement: see
+Issues are the best way to contribute (we build Simline with an agent-driven workflow): see
 [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
