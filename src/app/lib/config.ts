@@ -1,3 +1,5 @@
+import { pairingLink } from "../../protocol/index.js"
+
 /** The API is served from the same origin as the dashboard. */
 export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? ""
 
@@ -13,8 +15,21 @@ export const ANDROID_APP_URL = "https://github.com/simlinedev/android/releases/l
 /** Where `ANDROID_APP_URL` points, in words. */
 export const ANDROID_APP_SOURCE = "GitHub"
 
-/** This server, for Simline for Mac (`--api`). */
+/** The Android app's name in the pairing steps. */
+export const ANDROID_APP_NAME = "Simline Community"
+
+/** This server, for the Android app and Simline for Mac (`--api`). */
 const serverUrl = () => (API_BASE_URL || window.location.origin).replace(/\/+$/, "")
+
+/**
+ * What the pairing QR code encodes: `simline://pair?code=…&server=…` with this server's address,
+ * so the app knows where to pair (docs/protocol.md "Pairing").
+ */
+export const pairingQrValue = (code: { readonly code: string; readonly qrPayload: string }): string =>
+  pairingLink(code.code, serverUrl())
+
+/** The server address to type in the app next to the code. */
+export const pairingServer = (): string | null => serverUrl()
 
 /** Simline for Mac on npm. */
 export const MAC_PACKAGE = "@simline/mac"

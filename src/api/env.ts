@@ -17,6 +17,12 @@ export interface Env {
   API_ORIGIN?: string
   /** Where the browser lands after signing in (dashboard). */
   APP_ORIGIN?: string
+  /**
+   * "server": pairing QR codes carry this server's origin, `simline://pair?code=…&server=…`, for
+   * an app that pairs with any server (a self-hosted one). Unset: `https://simline.dev/pair/{code}`.
+   * See docs/protocol.md "Pairing".
+   */
+  PAIRING_QR?: string
   /** Secret: HMAC key for session and OAuth-state cookies. */
   SESSION_SECRET?: string
   /** Cloudflare Email Service binding for magic-link emails (preferred); EMAIL_FROM is the sender. */

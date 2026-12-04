@@ -52,9 +52,10 @@ Then open `https://<your worker>/setup?token=<SETUP_TOKEN>`. Later updates: `pnp
 
 ## Pair a phone
 
-- **Android:** the Simline app for Community servers is open source at
-  [simlinedev/android](https://github.com/simlinedev/android) (coming soon). Install it, choose your server
-  and enter the pairing code from **Devices → Pair a phone**.
+- **Android:** install **Simline Community**, the open-source app for Community servers, from
+  [its releases](https://github.com/simlinedev/android/releases) (an APK). In **Devices → Pair a phone**, scan the
+  QR code with the phone's camera (it opens the app with your server and the code filled in),
+  or type your server's address and the code in the app.
 - **iPhone (through a Mac):** on a Mac signed in to Messages, run the command the dashboard
   shows, e.g. `npx @simline/mac@latest pair ABC123 --api https://<your worker>`.
 

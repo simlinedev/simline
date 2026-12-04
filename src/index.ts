@@ -3,6 +3,7 @@
  * Objects) and the dashboard (static assets on the same origin).
  */
 import { createWorker, type WorkerEnv } from "./api/worker.js"
+import { withAndroidReleases } from "./appUpdates.js"
 
 export { DeviceSession } from "./api/device/DeviceSession.js"
 
@@ -23,11 +24,16 @@ const worker = createWorker<Env>({
       : env.ASSETS.fetch(request)
 })
 
-/** The API and the dashboard share one origin: unless configured, it's the one called. */
+/**
+ * The API and the dashboard share one origin: unless configured, it's the one called. Pairing QR
+ * codes name this server (`simline://pair?code=…&server=…`), so the app knows where to connect.
+ * App update links point to the Community app's releases (./appUpdates).
+ */
 const withOrigin = (env: Env, request: Request): Env => {
-  if (env.APP_ORIGIN && env.API_ORIGIN) return env
+  const pairing = { PAIRING_QR: env.PAIRING_QR ?? "server", APP_VERSION_POLICY: withAndroidReleases(env.APP_VERSION_POLICY) }
+  if (env.APP_ORIGIN && env.API_ORIGIN) return { ...env, ...pairing }
   const origin = env.APP_ORIGIN || env.API_ORIGIN || new URL(request.url).origin
-  return { ...env, APP_ORIGIN: origin, API_ORIGIN: origin }
+  return { ...env, ...pairing, APP_ORIGIN: origin, API_ORIGIN: origin }
 }
 
 export default {

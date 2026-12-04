@@ -1,4 +1,4 @@
-import { PairingClaimRequest, PairingClaimResponse } from "../../protocol/index.js"
+import { PairingClaimRequest, PairingClaimResponse, pairingLink } from "../../protocol/index.js"
 import { Effect, Option, Schema } from "effect"
 import type { NotificationsConfig } from "../notifications/config.js"
 import { sendWelcome } from "../notifications/triggers.js"
@@ -38,6 +38,14 @@ type Handler = (request: Request, params: ReadonlyArray<string>) => Effect.Effec
 
 /** QR payload for a pairing code (docs/protocol.md "Pairing"). */
 export const pairingQrPayload = (code: string) => `https://simline.dev/pair/${code}`
+
+/** The QR payload this server hands out: with its own origin when `PAIRING_QR` is "server". */
+const qrPayloadFor = (request: Request, code: string) =>
+  Effect.gen(function* () {
+    const config = yield* AuthConfig
+    if (!config.pairingQrWithServer) return pairingQrPayload(code)
+    return pairingLink(code, yield* apiOrigin(request))
+  })
 
 const OAUTH_COOKIE = "simline_oauth"
 const OAUTH_COOKIE_PATH = "/v1/auth/oauth"
@@ -284,7 +292,8 @@ const createPairingCode: Handler = Effect.fn("pairing.createCode")(function* (re
   yield* requireMembership(workspaceId, user.id)
   yield* (yield* WorkspacePolicy).beforeCreatePairingCode(workspaceId)
   const { code, expiresAt } = yield* (yield* DevicesRepo).createPairingCode(workspaceId, user.id)
-  return json({ code, workspaceId, expiresAt: new Date(expiresAt).toISOString(), qrPayload: pairingQrPayload(code) }, { status: 201 })
+  const qrPayload = yield* qrPayloadFor(request, code)
+  return json({ code, workspaceId, expiresAt: new Date(expiresAt).toISOString(), qrPayload }, { status: 201 })
 })
 
 const claimPairingCode: Handler = Effect.fn("pairing.claim")(function* (request) {

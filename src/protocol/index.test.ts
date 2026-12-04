@@ -9,6 +9,8 @@ import {
   defaultCapabilities,
   encodeServerFrame,
   PairingClaimRequest,
+  pairingLink,
+  parsePairingLink,
   type PlatformVersionPolicy,
   type ServerFrame,
   updateRequiredFrame,
@@ -288,5 +290,35 @@ describe("app updates", () => {
     }
     expect(decode({ android, macos }).macos.minSupportedVersionCode).toBe(0)
     expect(() => decode({ android: { ...android, minSupportedVersionCode: -1 }, macos })).toThrow()
+  })
+})
+
+describe("pairing links (self-hosted servers)", () => {
+  it("builds simline://pair with the server's origin", () => {
+    expect(pairingLink("KQ74XM", "https://sms.example.com")).toBe("simline://pair?code=KQ74XM&server=https%3A%2F%2Fsms.example.com")
+    expect(pairingLink("KQ74XM", "http://localhost:8787/some/path?x=1")).toBe("simline://pair?code=KQ74XM&server=http%3A%2F%2Flocalhost%3A8787")
+  })
+
+  it("parses what it builds, the hosted link and bare codes", () => {
+    expect(parsePairingLink(pairingLink("KQ74XM", "https://sms.example.com:8443"))).toEqual({ code: "KQ74XM", server: "https://sms.example.com:8443" })
+    expect(parsePairingLink("SIMLINE://pair?server=https%3A%2F%2Fsms.example.com%2F&code=kq7-4xm")).toEqual({ code: "KQ74XM", server: "https://sms.example.com" })
+    expect(parsePairingLink("simline://pair?code=KQ74XM")).toEqual({ code: "KQ74XM" })
+    expect(parsePairingLink("https://simline.dev/pair/KQ74XM")).toEqual({ code: "KQ74XM" })
+    expect(parsePairingLink(" kq7 4xm ")).toEqual({ code: "KQ74XM" })
+  })
+
+  it("rejects anything else", () => {
+    for (const value of [
+      "",
+      "simline://pair?code=KQ74",
+      "simline://unpair?code=KQ74XM",
+      "simline://pair?code=KQ74XM&server=ftp%3A%2F%2Fexample.com",
+      "simline://pair?code=KQ74XM&server=https%3A%2F%2Fuser%3Apw%40example.com",
+      "simline://pair?code=KQ74XM&server=not%20a%20url",
+      "https://example.com/pair/KQ74XM",
+      "hello world"
+    ]) {
+      expect(parsePairingLink(value), value).toBeUndefined()
+    }
   })
 })

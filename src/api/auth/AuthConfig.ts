@@ -14,6 +14,8 @@ export class AuthConfig extends Context.Service<
     readonly appUrl: string
     /** Origins allowed to make credentialed cross-origin calls (the dashboard). */
     readonly allowedOrigins: ReadonlyArray<string>
+    /** `PAIRING_QR === "server"`: pairing QR codes name this server (`simline://pair?…`). */
+    readonly pairingQrWithServer: boolean
     readonly sessionSecret: Effect.Effect<string, ConfigMissing>
   }
 >()("simline/api/auth/AuthConfig") {
@@ -27,6 +29,7 @@ export class AuthConfig extends Context.Service<
         apiOrigin: env.API_ORIGIN,
         appUrl,
         allowedOrigins: [new URL(appUrl).origin],
+        pairingQrWithServer: env.PAIRING_QR === "server",
         // Fail closed: without a strong key we cannot sign or verify sessions.
         sessionSecret:
           secret && secret.length >= 32 ? Effect.succeed(secret) : Effect.fail(new ConfigMissing({ name: "SESSION_SECRET" }))

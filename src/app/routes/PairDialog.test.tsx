@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import type { Device } from "../api/schemas"
 import { device } from "./messages/fixtures"
 import { PairDialog } from "./PairDialog"
-import { ANDROID_APP_SOURCE, ANDROID_APP_URL, macPairCommand } from "../lib/config"
+import { ANDROID_APP_NAME, ANDROID_APP_SOURCE, ANDROID_APP_URL, macPairCommand } from "../lib/config"
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
 
@@ -66,7 +66,7 @@ describe("PairDialog", () => {
     ])
     expect(await screen.findByRole("img", { name: "QR code for pairing code KQ74XM" })).toBeTruthy()
     const panel = screen.getByRole("tabpanel")
-    expect(within(panel).getByText("Install Simline for Android")).toBeTruthy()
+    expect(within(panel).getByText(`Install ${ANDROID_APP_NAME}`)).toBeTruthy()
     expect(within(panel).getByRole("link", { name: ANDROID_APP_SOURCE }).getAttribute("href")).toBe(
       ANDROID_APP_URL
     )

@@ -399,6 +399,103 @@ export const PairingClaimResponse = Schema.Struct({
   deviceName: Schema.String
 })
 
+/**
+ * The pairing QR code / deep link of a self-hosted server (Simline Community), which carries the
+ * server's origin so the app knows where to pair: `simline://pair?code=KQ74XM&server=https%3A%2F%2Fsms.example.com`.
+ * The hosted service keeps `https://simline.dev/pair/{code}` (its server is built into the app).
+ * See docs/protocol.md "Pairing".
+ */
+export const PAIRING_LINK_SCHEME = "simline"
+
+/** WHATWG URL, present in Workers, browsers and Node; typed here because this package has no DOM lib. */
+interface ParsedUrl {
+  readonly protocol: string
+  readonly username: string
+  readonly password: string
+  readonly hostname: string
+  readonly origin: string
+}
+const parseUrl = (raw: string): ParsedUrl | undefined => {
+  const Url = (globalThis as unknown as { readonly URL: new (input: string) => ParsedUrl }).URL
+  try {
+    return new Url(raw)
+  } catch {
+    return undefined
+  }
+}
+
+/** The query of `a=1&b=2` as a map (first value wins); `+` is a space, like a form. */
+const queryParams = (query: string): ReadonlyMap<string, string> => {
+  const out = new Map<string, string>()
+  for (const part of query.split("&")) {
+    if (part === "") continue
+    const eq = part.indexOf("=")
+    const decode = (s: string) => {
+      try {
+        return decodeURIComponent(s.replace(/\+/g, " "))
+      } catch {
+        return ""
+      }
+    }
+    const key = decode(eq < 0 ? part : part.slice(0, eq))
+    if (!out.has(key)) out.set(key, eq < 0 ? "" : decode(part.slice(eq + 1)))
+  }
+  return out
+}
+
+/** What a pairing QR code or link says: the code, and the server when the link names one. */
+export interface PairingTarget {
+  readonly code: string
+  readonly server?: string
+}
+
+const PAIRING_CODE_SHAPE = /^[A-Z0-9]{6}$/
+const normalizeCode = (raw: string): string | undefined => {
+  const code = raw.toUpperCase().replace(/[-\s]/g, "")
+  return PAIRING_CODE_SHAPE.test(code) ? code : undefined
+}
+
+/** An http(s) origin without credentials, or undefined. Whether plain http is OK is the app's call. */
+const serverOrigin = (raw: string): string | undefined => {
+  const url = parseUrl(raw)
+  if (url === undefined || (url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password || !url.hostname) return undefined
+  return url.origin
+}
+
+/** `simline://pair?code=…&server=…` for `code` on the server at `server` (only its origin is kept). */
+export const pairingLink = (code: string, server: string): string => {
+  const origin = serverOrigin(server)
+  if (origin === undefined) throw new Error(`not an http(s) server URL: ${server}`)
+  return `${PAIRING_LINK_SCHEME}://pair?code=${encodeURIComponent(code)}&server=${encodeURIComponent(origin)}`
+}
+
+/**
+ * Reads a scanned QR value or deep link: `simline://pair?code=…&server=…` (code and server),
+ * `https://simline.dev/pair/{code}` (code only) or a bare code. Undefined when it is none of these
+ * (or the server is not an http(s) origin). The Android app mirrors this in `link/PairingLink.kt`.
+ */
+export const parsePairingLink = (value: string): PairingTarget | undefined => {
+  const text = value.trim()
+  if (/^simline:/i.test(text)) {
+    const match = /^simline:\/\/pair\/?\?(.*)$/i.exec(text)
+    if (!match) return undefined
+    const params = queryParams(match[1] ?? "")
+    const code = normalizeCode(params.get("code") ?? "")
+    if (code === undefined) return undefined
+    const rawServer = params.get("server")
+    if (rawServer === undefined || rawServer === "") return { code }
+    const server = serverOrigin(rawServer)
+    return server === undefined ? undefined : { code, server }
+  }
+  const hosted = /^https:\/\/(www\.)?simline\.dev\/pair\/([A-Za-z0-9-]+)\/?(\?.*)?$/.exec(text)
+  if (hosted) {
+    const code = normalizeCode(hosted[2] ?? "")
+    return code === undefined ? undefined : { code }
+  }
+  const code = normalizeCode(text)
+  return code === undefined ? undefined : { code }
+}
+
 // ── Codecs ───────────────────────────────────────────────────────────────────
 
 /** Decode one WebSocket text frame from the phone. Throws on invalid input. */

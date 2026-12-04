@@ -8,7 +8,7 @@ import { IPHONE_DELIVERY_NOTE, isIphoneViaMac } from "../components/DeviceBits"
 import { ErrorAlert } from "../components/ErrorAlert"
 import { pairingDeadline, PairingCountdown, useRemaining } from "../components/PairingCountdown"
 import { QrCode } from "../components/QrCode"
-import { ANDROID_APP_SOURCE, ANDROID_APP_URL, macPairCommand } from "../lib/config"
+import { ANDROID_APP_NAME, ANDROID_APP_SOURCE, ANDROID_APP_URL, macPairCommand, pairingQrValue, pairingServer } from "../lib/config"
 import { deviceModel } from "../lib/format"
 import { extensions } from "../extensions"
 
@@ -41,6 +41,7 @@ export const PairDialog = ({
   readonly initialKind?: PairKind
 }) => {
   const create = useCreatePairingCode(workspaceId)
+  const server = pairingServer()
   const [receivedAt, setReceivedAt] = useState(0)
   const [kind, setKind] = useState<PairKind>(initialKind)
   const started = useRef(false)
@@ -110,13 +111,13 @@ export const PairDialog = ({
           <div className="pair">
             <div className="qr">
               <div className="qr-frame" data-expired={code !== undefined && !live}>
-                {code ? <QrCode value={code.qrPayload} label={`QR code for pairing code ${code.code}`} /> : <span className="faint">Creating code…</span>}
+                {code ? <QrCode value={pairingQrValue(code)} label={`QR code for pairing code ${code.code}`} /> : <span className="faint">Creating code…</span>}
               </div>
               {code && !paired ? <PairingCountdown remainingMs={remaining} /> : null}
             </div>
             <div>
               <ol className="pair-steps">
-                <Step n={1} title="Install Simline for Android">
+                <Step n={1} title={`Install ${ANDROID_APP_NAME}`}>
                   Get it from{" "}
                   <a href={ANDROID_APP_URL} target="_blank" rel="noreferrer">
                     {ANDROID_APP_SOURCE}
@@ -124,7 +125,13 @@ export const PairDialog = ({
                   on the phone with the SIM you want to use.
                 </Step>
                 <Step n={2} title="Scan this code in the app">
-                  Or type the code:
+                  {server ? (
+                    <>
+                      Or type this server's address, <code>{server}</code>, and the code:
+                    </>
+                  ) : (
+                    "Or type the code:"
+                  )}
                   {code ? <CodeValue code={code.code} expired={!live} /> : <span className="skeleton" style={{ width: 160, height: 48, marginTop: 8 }} />}
                 </Step>
                 <Step n={3} title="Allow SMS permissions">
